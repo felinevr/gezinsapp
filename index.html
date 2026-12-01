@@ -30,7 +30,8 @@ input,select{width:100%;min-height:48px;border:2px solid var(--ln);border-radius
 .x{background:none;border:0;font-size:22px;color:var(--m);width:40px;height:40px}
 .m{color:var(--m);font-size:14px}.tag{background:var(--p);color:#2e2323;border-radius:8px;padding:2px 8px;font-size:13px}
 #menu{position:fixed;inset:0;background:#000;color:#fff;z-index:60;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:90px 28px 28px}
-#menu button{background:none;border:0;color:#fff;font-size:34px;text-align:left;padding:14px 0;border-bottom:1px solid #333}
+#menu{overflow:auto}#menu button{background:none;border:0;color:#fff;font-size:30px;text-align:left;padding:12px 0;border-bottom:1px solid #333}
+.note{border-left:6px solid var(--pd)}
 #menu button.on{color:var(--p)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .h{text-align:center;font-size:13px;color:var(--m)}
@@ -58,7 +59,7 @@ main.fade>*{animation:fi .7s cubic-bezier(.2,.7,.2,1) both}
 main.fade>*:nth-child(2){animation-delay:.08s}main.fade>*:nth-child(3){animation-delay:.16s}main.fade>*:nth-child(4){animation-delay:.24s}main.fade>*:nth-child(n+5){animation-delay:.32s}
 #menu.in{animation:mi .5s ease both}
 #menu.in button{animation:fi .7s cubic-bezier(.2,.7,.2,1) both}
-#menu.in button:nth-child(2){animation-delay:.08s}#menu.in button:nth-child(3){animation-delay:.16s}#menu.in button:nth-child(4){animation-delay:.24s}
+#menu.in button:nth-child(2){animation-delay:.08s}#menu.in button:nth-child(3){animation-delay:.16s}#menu.in button:nth-child(4){animation-delay:.24s}#menu.in button:nth-child(5){animation-delay:.32s}#menu.in button:nth-child(6){animation-delay:.4s}
 #menu.out{animation:mo .35s ease forwards}
 #sh.in{animation:mi .45s ease both}#sh.in>div{animation:su .55s cubic-bezier(.2,.8,.2,1) both}
 #sh.out{animation:mo .35s ease forwards}#sh.out>div{animation:sd .35s ease forwards}
@@ -77,8 +78,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const DAGEN=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag'];
 const MAANDEN=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const KLEUREN=['#e57373','#64b5f6','#81c784','#ffb74d','#ba68c8'];
-const TITELS={taken:'Taken',boodschappen:'Boodschappen',agenda:'Agenda',weekmenu:'Weekmenu',gezin:'Gezin'};
-let busy=false,reg=false,base=[],db,uid,me=null,fam=null,loaded=false,fid=null,subs=[],page='taken',menuOpen=false,dirty=false,cal={y:2026,m:11},day=null,openAdd=null,fx='main';
+const TITELS={taken:'Taken',boodschappen:'Boodschappen',agenda:'Agenda',weekmenu:'Weekmenu',recepten:'Recepten',mededelingen:'Mededelingen',gezin:'Gezin'};
+let busy=false,reg=false,base=[],db,uid,me=null,fam=null,loaded=false,fid=null,subs=[],page='taken',menuOpen=false,dirty=false,cal={y:2026,m:11},day=null,openAdd=null,fx='main',cookId=null,rd={name:'',ing:[]};
 let S={pr:[],inv:[],tasks:[],lists:[],items:[],events:[],menu:[]};
 const toast=t=>{const e=document.createElement('div');e.id='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2500)};
 const run=f=>Promise.resolve().then(f).catch(()=>toast('Opslaan mislukt, probeer opnieuw'));
@@ -107,11 +108,11 @@ async function boot(){
 function vLogin(){return `<main><div class="card"><h2>${reg?'Account maken':'Inloggen'}</h2><input id="lu" maxlength="20" placeholder="Gebruikersnaam" autocapitalize="none" autocorrect="off" autocomplete="username"><input id="lp" type="password" placeholder="Code (minstens 6 tekens)" autocomplete="${reg?'new-password':'current-password'}"><button class="b" data-a="login">${reg?'Account maken':'Inloggen'}</button></div><button class="b s" data-a="reg">${reg?'Ik heb al een account':'Nieuw hier? Account maken'}</button><p class="m c">Je gebruikersnaam is uniek per persoon.</p></main>`}
 function sync(){
   const f=me?.fam||null;if(f===fid)return;
-  subs.forEach(u=>u());subs=[];fid=f;fam=null;S.tasks=[];S.lists=[];S.items=[];S.events=[];S.menu=[];
+  subs.forEach(u=>u());subs=[];fid=f;fam=null;S.tasks=[];S.lists=[];S.items=[];S.events=[];S.menu=[];S.notes=[];S.recipes=[];
   if(!f)return;
   subs.push(db.doc('fam/'+f).onSnapshot(s=>{fam=s.exists?s.data():null;draw()}));
-  for(const [k,p] of [['tasks','tasks'],['lists','lists'],['items','items'],['events','events'],['menu','menu']])
-    subs.push(db.collection(`fam/${f}/${p}`).onSnapshot(s=>{S[k]=s.docs.map(x=>({id:x.id,...x.data()}));draw()}));
+  for(const [k,p] of [['tasks','tasks'],['lists','lists'],['items','items'],['events','events'],['menu','menu'],['notes','notes'],['recipes','recipes']])
+    subs.push(db.collection(`fam/${f}/${p}`).onSnapshot(s=>{S[k]=s.docs.map(x=>({id:x.id,...x.data()}));if(k==='notes')S.notes.filter(n=>n.exp<Date.now()).forEach(n=>col('notes').doc(n.id).delete().catch(()=>{}));draw()}));
 }
 const col=n=>db.collection(`fam/${fid}/${n}`);
 
@@ -122,7 +123,7 @@ function draw(){
   let h='';
   if(!uid)h=vLogin();else if(!me)h=busy?'<main><p class="c">Laden…</p></main>':vName();
   else if(!fid||!fam)h=head('Gezin')+'<main>'+vNoFam()+'</main>';
-  else h=head(TITELS[page])+'<main>'+({taken:vTaken,boodschappen:vBoodschappen,agenda:vAgenda,weekmenu:vWeekmenu,gezin:vGezin}[page])()+'</main>'+(day?vDay():'');
+  else h=head(TITELS[page])+'<main>'+({taken:vTaken,boodschappen:vBoodschappen,agenda:vAgenda,weekmenu:vWeekmenu,recepten:vRecepten,mededelingen:vMededelingen,gezin:vGezin}[page])()+'</main>'+(day?vDay():'')+(cookId?vCook():'');
   if(menuOpen)h+=vMenu();
   A.innerHTML=h;
   if(fx==='main')$('main')?.classList.add('fade');
@@ -133,7 +134,7 @@ function draw(){
   $('#hb').style.display=me&&fid?'':'none';
 }
 const head=t=>`<header><h1>${t}</h1>${fid&&page!=='gezin'?'<button data-a="go" data-v="gezin">👪 Gezin</button>':''}</header>`;
-const vMenu=()=>`<div id="menu">${['taken','boodschappen','agenda','weekmenu'].map(k=>`<button class="${page===k?'on':''}" data-a="go" data-v="${k}">${TITELS[k]}</button>`).join('')}</div>`;
+const vMenu=()=>`<div id="menu">${['taken','boodschappen','agenda','weekmenu','recepten','mededelingen'].map(k=>`<button class="${page===k?'on':''}" data-a="go" data-v="${k}">${TITELS[k]}</button>`).join('')}</div>`;
 
 function vName(){return `<main><div class="card"><h2>Welkom 👋</h2><p>Kies een gebruikersnaam voor in de app.</p><input id="nm" maxlength="20" placeholder="Gebruikersnaam"><button class="b" data-a="setname">Verder</button></div></main>`}
 function vNoFam(){
@@ -179,6 +180,27 @@ function vDay(){
   <div class="sw">${KLEUREN.map((k,i)=>`<label><input type="radio" name="ec" value="${k}" ${i?'':'checked'}><span style="background:${k}"></span></label>`).join('')}</div>
   <button class="b" data-a="ea">Toevoegen</button></div><button class="b s" data-a="shc">Sluiten</button></div></div>`;
 }
+function vMededelingen(){
+  const now=Date.now(),ns=S.notes.filter(n=>n.exp>now).sort((a,b)=>b.ts-a.ts);
+  const rest=n=>{const m=Math.ceil((n.exp-now)/60000);return m<60?`nog ${m} min`:m<1440?`nog ${Math.ceil(m/60)} uur`:`nog ${Math.ceil(m/1440)} dagen`};
+  return `<div class="card"><h2>Nieuwe mededeling</h2><input id="n-t" maxlength="200" placeholder="Wat wil je laten weten?"><select id="n-d"><option value="3600000">1 uur zichtbaar</option><option value="86400000" selected>1 dag zichtbaar</option><option value="604800000">1 week zichtbaar</option></select><button class="b" data-a="nadd">Plaatsen</button></div>
+  ${ns.length?'':'<p class="m c">Geen mededelingen</p>'}
+  ${ns.map(n=>`<div class="card note"><div style="word-break:break-word">${esc(n.text)}</div><div class="row" style="margin-top:6px"><span class="m">${esc(n.by)} · ${rest(n)}</span>${n.byId===uid||isHead()?`<button class="x" data-a="ndel" data-v="${n.id}">✕</button>`:''}</div></div>`).join('')}`;
+}
+function vRecepten(){
+  return S.recipes.sort((a,b)=>a.name.localeCompare(b.name)).map(r=>`<div class="card"><h2><span>${esc(r.name)}</span>${r.byId===uid||isHead()?`<button class="x" data-a="rdel" data-v="${r.id}">🗑</button>`:''}</h2>
+  <div class="m" style="margin-bottom:10px">${r.ing.map(i=>'• '+esc(i)).join('<br>')}</div><button class="b" data-a="cook" data-v="${r.id}">Dit recept koken</button></div>`).join('')
+  +`<div class="card"><h2>Nieuw recept</h2><input id="r-n" maxlength="40" placeholder="Naam van het recept" value="${esc(rd.name)}">
+  ${rd.ing.map((x,i)=>`<div class="it"><div class="tx">${esc(x)}</div><button class="x" data-a="rrm" data-v="${i}">✕</button></div>`).join('')}
+  <div class="row"><input id="r-i" maxlength="60" placeholder="Ingredient toevoegen"><button class="pl" data-a="ring">+</button></div>
+  <button class="b" style="margin-top:8px" data-a="rsave">Recept opslaan</button></div>`;
+}
+function vCook(){
+  const r=S.recipes.find(x=>x.id===cookId);if(!r)return '';const t=(new Date().getDay()+6)%7;
+  return `<div id="sh" data-a="shx"><div><h2 style="margin:0 0 8px">${esc(r.name)} koken</h2><p class="m">Er komt een boodschappenlijstje "${esc(r.name)}" met ${r.ing.length} ingrediënten, en het recept komt in het weekmenu op:</p>
+  <select id="c-d">${DAGEN.map((d,i)=>`<option value="${i}" ${i===t?'selected':''}>${d}</option>`).join('')}</select>
+  <button class="b" data-a="cgo" data-v="${r.id}">Toevoegen</button><button class="b s" style="margin-top:8px" data-a="shc">Annuleren</button></div></div>`;
+}
 function vWeekmenu(){
   return DAGEN.map((n,i)=>{
     const ms=S.menu.filter(x=>x.d===i).sort((a,b)=>(b.fin-a.fin)||a.ts-b.ts);
@@ -219,6 +241,20 @@ function act(a,v){
     busy=false;draw()})();break}
   case 'reg':reg=!reg;draw();break;
   case 'out':firebase.auth().signOut();break;
+  case 'nadd':{const x=val('n-t');if(!x)return toast('Schrijf eerst iets');const ms=+$('#n-d').value;
+    P(async()=>{await col('notes').add({text:x,by:me.name,byId:uid,ts:Date.now(),exp:Date.now()+ms});$('#n-t')&&($('#n-t').value='')});break}
+  case 'ndel':P(()=>col('notes').doc(v).delete());break;
+  case 'ring':{const x=val('r-i');rd.name=$('#r-n').value;if(x){rd.ing.push(x);draw();$('#r-i')?.focus()}break}
+  case 'rrm':rd.name=$('#r-n').value;rd.ing.splice(+v,1);draw();break;
+  case 'rsave':{const n=$('#r-n').value.trim(),x=val('r-i');if(x)rd.ing.push(x);
+    if(!n)return toast('Geef het recept een naam');if(!rd.ing.length)return toast('Voeg minstens één ingrediënt toe');
+    const ing=rd.ing.slice();P(async()=>{await col('recipes').add({name:n,ing,by:me.name,byId:uid,ts:Date.now()});rd={name:'',ing:[]};draw()});break}
+  case 'rdel':if(confirm('Recept verwijderen?'))P(()=>col('recipes').doc(v).delete());break;
+  case 'cook':cookId=v;fx='sh';draw();break;
+  case 'cgo':{const r=S.recipes.find(x=>x.id===v),d=+$('#c-d').value;if(!r)return;
+    P(async()=>{const l=await col('lists').add({name:r.name,ts:Date.now()});
+      for(let i=0;i<r.ing.length;i++)await col('items').add({list:l.id,text:r.ing[i],done:false,ts:Date.now()+i});
+      await col('menu').add({d,text:r.name,fin:true,ts:Date.now()});cookId=null;draw();toast('Toegevoegd aan boodschappen en weekmenu')});break}
   case 'go':{const f=()=>{page=v;day=null;fx='main'};if(menuOpen)closeMenu(f);else{f();draw()}break}
   case 'setname':{const n=val('nm');if(n.length<2)return toast('Minstens 2 tekens');
     if(S.pr.some(p=>p.nameLc===n.toLowerCase()))return toast('Die naam is al bezet');
@@ -253,7 +289,7 @@ function act(a,v){
   case 'ic':P(async()=>{for(const i of S.items.filter(i=>i.list===v&&i.done))await col('items').doc(i.id).delete()});break;
   case 'cm':{let{y,m}=cal;m+=+v;if(m>11){m=0;y++}if(m<0){m=11;y--}if(y<2026||(y===2026&&m<11))return;cal={y,m};fx='main';draw();break}
   case 'day':day=v;fx='sh';draw();break;
-  case 'shc':case 'shx':{const s=$('#sh');if(s){s.classList.add('out');setTimeout(()=>{day=null;draw()},350)}break}
+  case 'shc':case 'shx':{const s=$('#sh');if(s){s.classList.add('out');setTimeout(()=>{day=null;cookId=null;draw()},350)}break}
   case 'ea':{const t=val('e-t'),s=$('#e-s').value,en=$('#e-e').value;if(!t)return toast('Geef een titel');if(!s||!en)return toast('Vul de tijden in');
     P(()=>col('events').add({title:t,date:day,start:s,end:en,who:$('#e-w').value,color:document.querySelector('input[name=ec]:checked').value,by:uid}));$('#e-t').value='';break}
   case 'ed':{const e=S.events.find(x=>x.id===v);if(e&&(e.by===uid||isHead()||e.who===uid)){if(confirm('Afspraak verwijderen?'))P(()=>col('events').doc(v).delete())}else toast('Alleen de maker of het gezinshoofd kan dit');break}
@@ -262,5 +298,6 @@ function act(a,v){
   case 'md':P(()=>col('menu').doc(v).delete());break;
   }
 }
+setInterval(()=>{if(page==='mededelingen')draw()},60000);
 boot();
 </script></body></html>
