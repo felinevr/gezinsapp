@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gezinsapp</title>
+<style>
+:root{--p:#DBBEBD;--pd:#b98f8e;--bg:#f8f0f0;--c:#fff;--t:#2e2323;--m:#8a7777;--ln:#eadada;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2222;--c:#3a2f2f;--t:#f3e8e8;--m:#b9a5a5;--ln:#4d4040}}
+:root[data-theme="dark"]{--bg:#2a2222;--c:#3a2f2f;--t:#f3e8e8;--m:#b9a5a5;--ln:#4d4040}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:17px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--p);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--p);color:#2e2323;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 68px;min-height:60px}
+header h1{font-size:21px;margin:0}
+header button{background:rgba(255,255,255,.55);color:#2e2323;border:0;border-radius:12px;padding:10px 12px;font-size:15px}
+#hb{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:70;width:46px;height:46px;border-radius:12px;border:0;background:rgba(255,255,255,.7);font-size:26px;color:#2e2323}
+main{padding:14px;max-width:640px;margin:0 auto}
+.card{background:var(--c);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h2{margin:0 0 8px;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+button.b{background:var(--pd);color:#fff;border:0;border-radius:14px;min-height:48px;padding:0 18px;font-size:17px;font-weight:600;width:100%}
+button.b.s{background:var(--p);color:#2e2323}
+button.b.r{background:#c0504d}
+.pl{width:46px;height:46px;border-radius:50%;border:0;background:var(--p);color:#2e2323;font-size:28px;line-height:1;flex:none}
+input,select{width:100%;min-height:48px;border:2px solid var(--ln);border-radius:12px;padding:0 12px;font-size:17px;background:var(--c);color:var(--t);margin:4px 0}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.pl,.row>.x{flex:none}
+.it{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}
+.it .tx{flex:1;word-break:break-word}.it.d .tx{text-decoration:line-through;color:var(--m)}
+.ck{width:34px;height:34px;border-radius:10px;border:3px solid var(--pd);background:none;flex:none;font-size:20px;color:#fff;padding:0}
+.ck.on{background:var(--pd)}.ck:disabled{opacity:.35}
+.x{background:none;border:0;font-size:22px;color:var(--m);width:40px;height:40px}
+.m{color:var(--m);font-size:14px}.tag{background:var(--p);color:#2e2323;border-radius:8px;padding:2px 8px;font-size:13px}
+#menu{position:fixed;inset:0;background:#000;color:#fff;z-index:60;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:90px 28px 28px}
+#menu button{background:none;border:0;color:#fff;font-size:34px;text-align:left;padding:14px 0;border-bottom:1px solid #333}
+#menu button.on{color:var(--p)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:13px;color:var(--m)}
+.cal button{aspect-ratio:1/1.05;border:0;border-radius:10px;background:var(--bg);color:var(--t);font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;gap:2px}
+.cal .td{outline:3px solid var(--pd)}.cal .e{background:transparent}
+.dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:90%}
+.dot{width:8px;height:8px;border-radius:50%}
+#sh{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:flex-end}
+#sh>div{background:var(--bg);width:100%;max-height:88%;overflow:auto;border-radius:22px 22px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.sw{display:flex;gap:10px;margin:6px 0}.sw label{flex:1}.sw input{display:none}.sw span{display:block;height:40px;border-radius:12px;border:3px solid transparent}.sw input:checked+span{border-color:var(--t)}
+.sug .tx{color:var(--m);font-style:italic;opacity:.8}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:12px 18px;border-radius:14px;z-index:99}
+.c{text-align:center}
+button,.card,.ck,.x,.pl,.dot,.cal button{transition:background-color .4s ease,color .4s ease,transform .3s ease,opacity .4s ease,border-color .4s ease,box-shadow .4s ease}
+button:active{transform:scale(.96)}
+input,select{transition:border-color .35s ease,box-shadow .35s ease}
+input:focus,select:focus{outline:none;border-color:var(--pd);box-shadow:0 0 0 4px rgba(219,190,189,.55)}
+.it{transition:opacity .4s ease}
+@keyframes fi{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes mi{from{opacity:0}to{opacity:1}}
+@keyframes mo{to{opacity:0}}
+@keyframes su{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sd{to{transform:translateY(100%)}}
+main.fade>*{animation:fi .7s cubic-bezier(.2,.7,.2,1) both}
+main.fade>*:nth-child(2){animation-delay:.08s}main.fade>*:nth-child(3){animation-delay:.16s}main.fade>*:nth-child(4){animation-delay:.24s}main.fade>*:nth-child(n+5){animation-delay:.32s}
+#menu.in{animation:mi .5s ease both}
+#menu.in button{animation:fi .7s cubic-bezier(.2,.7,.2,1) both}
+#menu.in button:nth-child(2){animation-delay:.08s}#menu.in button:nth-child(3){animation-delay:.16s}#menu.in button:nth-child(4){animation-delay:.24s}
+#menu.out{animation:mo .35s ease forwards}
+#sh.in{animation:mi .45s ease both}#sh.in>div{animation:su .55s cubic-bezier(.2,.8,.2,1) both}
+#sh.out{animation:mo .35s ease forwards}#sh.out>div{animation:sd .35s ease forwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+</head><body>
+<button id="hb" aria-label="Menu">☰</button>
+<div id="app"><main><p class="c">Laden…</p></main></div>
+<script>
+const $=s=>document.querySelector(s),A=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAGEN=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag'];
+const MAANDEN=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const KLEUREN=['#e57373','#64b5f6','#81c784','#ffb74d','#ba68c8'];
+const TITELS={taken:'Taken',boodschappen:'Boodschappen',agenda:'Agenda',weekmenu:'Weekmenu',gezin:'Gezin'};
+let busy=false,reg=false,base=[],db,uid,me=null,fam=null,loaded=false,fid=null,subs=[],page='taken',menuOpen=false,dirty=false,cal={y:2026,m:11},day=null,openAdd=null,fx='main';
+let S={pr:[],inv:[],tasks:[],lists:[],items:[],events:[],menu:[]};
+const toast=t=>{const e=document.createElement('div');e.id='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2500)};
+const run=f=>Promise.resolve().then(f).catch(()=>toast('Opslaan mislukt, probeer opnieuw'));
+const mem=()=>S.pr.filter(p=>p.fam&&p.fam===fid).sort((a,b)=>(b.id===fam?.head)-(a.id===fam?.head)||a.name.localeCompare(b.name));
+const nm=id=>S.pr.find(p=>p.id===id)?.name||'onbekend';
+const isHead=()=>fam&&fam.head===uid;
+const val=id=>($('#'+id)?.value||'').trim();
+const pad=n=>String(n).padStart(2,'0');
+const dk=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+
+async function boot(){
+  const fail=t=>{A.innerHTML=`<main><div class="card c"><h2 style="justify-content:center">Gezinsapp</h2><p>${t}</p></div></main>`};
+  if(typeof firebaseConfig==='undefined'||!firebaseConfig.apiKey||/PLAK/.test(firebaseConfig.apiKey)){fail('Firebase is nog niet ingesteld. Vul het bestand config.js in.');return}
+  try{
+    firebase.initializeApp(firebaseConfig);db=firebase.firestore();
+    firebase.auth().onAuthStateChanged(u=>{
+      base.forEach(f=>f());base=[];subs.forEach(f=>f());subs=[];
+      fid=null;fam=null;me=null;page='taken';S={pr:[],inv:[],tasks:[],lists:[],items:[],events:[],menu:[]};uid=u?u.uid:null;
+      if(!u){loaded=true;draw();return}
+      loaded=false;
+      base.push(db.collection('profiles').onSnapshot(s=>{S.pr=s.docs.map(x=>({id:x.id,...x.data()}));me=S.pr.find(p=>p.id===uid)||null;loaded=true;sync();draw()},()=>fail('Geen toegang tot de database. Controleer de regels in Firebase.')));
+      base.push(db.collection('invites').onSnapshot(s=>{S.inv=s.docs.map(x=>({id:x.id,...x.data()}));draw()},()=>{}));
+    });
+  }catch(e){fail('Er ging iets mis bij het starten.')}
+}
+function vLogin(){return `<main><div class="card"><h2>${reg?'Account maken':'Inloggen'}</h2><input id="lu" maxlength="20" placeholder="Gebruikersnaam" autocapitalize="none" autocorrect="off" autocomplete="username"><input id="lp" type="password" placeholder="Code (minstens 6 tekens)" autocomplete="${reg?'new-password':'current-password'}"><button class="b" data-a="login">${reg?'Account maken':'Inloggen'}</button></div><button class="b s" data-a="reg">${reg?'Ik heb al een account':'Nieuw hier? Account maken'}</button><p class="m c">Je gebruikersnaam is uniek per persoon.</p></main>`}
+function sync(){
+  const f=me?.fam||null;if(f===fid)return;
+  subs.forEach(u=>u());subs=[];fid=f;fam=null;S.tasks=[];S.lists=[];S.items=[];S.events=[];S.menu=[];
+  if(!f)return;
+  subs.push(db.doc('fam/'+f).onSnapshot(s=>{fam=s.exists?s.data():null;draw()}));
+  for(const [k,p] of [['tasks','tasks'],['lists','lists'],['items','items'],['events','events'],['menu','menu']])
+    subs.push(db.collection(`fam/${f}/${p}`).onSnapshot(s=>{S[k]=s.docs.map(x=>({id:x.id,...x.data()}));draw()}));
+}
+const col=n=>db.collection(`fam/${fid}/${n}`);
+
+function draw(){
+  if(!loaded)return;
+  if(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)&&A.contains(document.activeElement)){dirty=true;return}
+  dirty=false;
+  let h='';
+  if(!uid)h=vLogin();else if(!me)h=busy?'<main><p class="c">Laden…</p></main>':vName();
+  else if(!fid||!fam)h=head('Gezin')+'<main>'+vNoFam()+'</main>';
+  else h=head(TITELS[page])+'<main>'+({taken:vTaken,boodschappen:vBoodschappen,agenda:vAgenda,weekmenu:vWeekmenu,gezin:vGezin}[page])()+'</main>'+(day?vDay():'');
+  if(menuOpen)h+=vMenu();
+  A.innerHTML=h;
+  if(fx==='main')$('main')?.classList.add('fade');
+  if(fx==='menu')$('#menu')?.classList.add('in');
+  if(fx==='sh')$('#sh')?.classList.add('in');
+  fx='';
+  $('#hb').textContent=menuOpen?'✕':'☰';
+  $('#hb').style.display=me&&fid?'':'none';
+}
+const head=t=>`<header><h1>${t}</h1>${fid&&page!=='gezin'?'<button data-a="go" data-v="gezin">👪 Gezin</button>':''}</header>`;
+const vMenu=()=>`<div id="menu">${['taken','boodschappen','agenda','weekmenu'].map(k=>`<button class="${page===k?'on':''}" data-a="go" data-v="${k}">${TITELS[k]}</button>`).join('')}</div>`;
+
+function vName(){return `<main><div class="card"><h2>Welkom 👋</h2><p>Kies een gebruikersnaam voor in de app.</p><input id="nm" maxlength="20" placeholder="Gebruikersnaam"><button class="b" data-a="setname">Verder</button></div></main>`}
+function vNoFam(){
+  const mine=S.inv.filter(i=>i.toId===uid&&i.kind!=='req'),rq=S.inv.filter(i=>i.kind==='req'&&i.fromId===uid);
+  return `<div class="card"><h2>Hoi ${esc(me.name)}!</h2><p class="m">Je zit nog niet in een gezin.</p></div>
+  ${mine.map(i=>`<div class="card"><h2>Uitnodiging</h2><p>${esc(i.from)} nodigt je uit voor gezin <b>${esc(i.famName)}</b>.</p><div class="row"><button class="b" data-a="acc" data-v="${i.id}">Akkoord</button><button class="b s" data-a="dec" data-v="${i.id}">Weigeren</button></div></div>`).join('')}
+  <div class="card"><h2>Een gezin joinen</h2><p class="m">Vul de gebruikersnaam in van iemand uit het gezin. Het gezinshoofd moet je daarna toelaten.</p><input id="jn" maxlength="20" placeholder="Gebruikersnaam van een gezinslid"><button class="b" data-a="join">Verzoek sturen</button>
+  ${rq.map(r=>`<div class="it"><div class="tx">Wacht op toelating: <b>${esc(r.famName)}</b></div><button class="x" data-a="dec" data-v="${r.id}">✕</button></div>`).join('')}</div>
+  <div class="card"><h2>Nieuw gezin maken</h2><input id="fn" maxlength="30" placeholder="Naam van het gezin"><button class="b" data-a="mkfam">Gezin aanmaken</button><p class="m">Je wordt dan gezinshoofd.</p></div><button class="b s" data-a="out">Uitloggen</button>`;
+}
+function vTaken(){
+  return mem().map(p=>{
+    const ts=S.tasks.filter(t=>t.to===p.id).sort((a,b)=>(a.done-b.done)||a.ts-b.ts);
+    return `<div class="card"><h2><span>${esc(p.name)}${p.id===uid?' <span class="tag">jij</span>':''}</span><button class="pl" data-a="tp" data-v="${p.id}">${openAdd===p.id?'−':'+'}</button></h2>
+    ${openAdd===p.id?`<div class="row"><input id="t-${p.id}" placeholder="Nieuwe taak"><button class="b" style="flex:none;width:auto" data-a="tadd" data-v="${p.id}">OK</button></div>`:''}
+    ${ts.length?'':'<p class="m">Geen taken</p>'}
+    ${ts.map(t=>`<div class="it ${t.done?'d':''}"><button class="ck ${t.done?'on':''}" ${t.to===uid?'':'disabled'} data-a="tt" data-v="${t.id}">${t.done?'✓':''}</button><div class="tx">${esc(t.text)}<div class="m">${t.done?'gedaan · ':''}van ${esc(t.by)}</div></div>${t.to===uid||isHead()?`<button class="x" data-a="td" data-v="${t.id}">✕</button>`:''}</div>`).join('')}</div>`}).join('');
+}
+function vBoodschappen(){
+  return S.lists.sort((a,b)=>a.ts-b.ts).map(l=>{
+    const its=S.items.filter(i=>i.list===l.id).sort((a,b)=>(a.done-b.done)||a.ts-b.ts);
+    return `<div class="card"><h2><span>${esc(l.name)}</span><button class="x" data-a="ld" data-v="${l.id}" title="Lijst verwijderen">🗑</button></h2>
+    <div class="row"><input id="i-${l.id}" placeholder="Wat moet er bij?"><button class="pl" data-a="ia" data-v="${l.id}">+</button></div>
+    ${its.map(i=>`<div class="it ${i.done?'d':''}"><button class="ck ${i.done?'on':''}" data-a="it" data-v="${i.id}">${i.done?'✓':''}</button><div class="tx">${esc(i.text)}</div><button class="x" data-a="id" data-v="${i.id}">✕</button></div>`).join('')}
+    ${its.some(i=>i.done)?`<button class="b s" style="margin-top:8px" data-a="ic" data-v="${l.id}">Afgestreepte wissen</button>`:''}</div>`}).join('')
+  +`<div class="card"><h2>Nieuw lijstje</h2><input id="ln" maxlength="30" placeholder="Bijv. Supermarkt"><button class="b" data-a="la">Lijstje maken</button></div>`;
+}
+function vAgenda(){
+  const {y,m}=cal,off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),now=new Date(),tk=dk(now.getFullYear(),now.getMonth(),now.getDate());
+  let c=['ma','di','wo','do','vr','za','zo'].map(d=>`<div class="h">${d}</div>`).join('')+'<div class="e"></div>'.repeat(off).replace(/<div class="e">/g,'<button class="e" disabled>').replace(/<\/div>/g,'</button>');
+  for(let d=1;d<=n;d++){const k=dk(y,m,d),es=S.events.filter(e=>e.date===k);
+    c+=`<button class="${k===tk?'td':''}" data-a="day" data-v="${k}">${d}<span class="dots">${es.slice(0,6).map(e=>`<i class="dot" style="background:${esc(e.color)}"></i>`).join('')}</span></button>`}
+  return `<div class="card"><div class="row" style="margin-bottom:10px"><button class="b s" data-a="cm" data-v="-1" ${y===2026&&m===11?'disabled style="opacity:.35"':''}>◀</button><h2 style="margin:0;justify-content:center;flex:2;text-transform:capitalize">${MAANDEN[m]} ${y}</h2><button class="b s" data-a="cm" data-v="1">▶</button></div><div class="cal">${c}</div></div><p class="m c">Tik op een dag voor de afspraken</p>`;
+}
+function vDay(){
+  const [y,m,d]=day.split('-').map(Number),es=S.events.filter(e=>e.date===day).sort((a,b)=>a.start.localeCompare(b.start));
+  return `<div id="sh" data-a="shx"><div><h2 style="margin:0 0 8px">${d} ${MAANDEN[m-1]} ${y}</h2>
+  ${es.length?'':'<p class="m">Geen afspraken</p>'}
+  ${es.map(e=>`<div class="it"><i class="dot" style="background:${esc(e.color)};width:14px;height:14px"></i><div class="tx"><b>${esc(e.title)}</b><div class="m">${esc(e.start)} – ${esc(e.end)} · ${esc(nm(e.who))}</div></div><button class="x" data-a="ed" data-v="${e.id}">✕</button></div>`).join('')}
+  <div class="card" style="margin-top:12px"><h2>Nieuwe afspraak</h2><input id="e-t" placeholder="Titel">
+  <div class="row"><input id="e-s" type="time" value="09:00"><input id="e-e" type="time" value="10:00"></div>
+  <select id="e-w">${mem().map(p=>`<option value="${p.id}" ${p.id===uid?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+  <div class="sw">${KLEUREN.map((k,i)=>`<label><input type="radio" name="ec" value="${k}" ${i?'':'checked'}><span style="background:${k}"></span></label>`).join('')}</div>
+  <button class="b" data-a="ea">Toevoegen</button></div><button class="b s" data-a="shc">Sluiten</button></div></div>`;
+}
+function vWeekmenu(){
+  return DAGEN.map((n,i)=>{
+    const ms=S.menu.filter(x=>x.d===i).sort((a,b)=>(b.fin-a.fin)||a.ts-b.ts);
+    return `<div class="card"><h2>${n}</h2>${ms.length?'':'<p class="m">Nog niets gepland</p>'}
+    ${ms.map(x=>`<div class="it ${x.fin?'':'sug'}"><div class="tx">${x.fin?'<b>'+esc(x.text)+'</b>':esc(x.text)+' <span class="m">(suggestie)</span>'}</div>${x.fin?'':`<button class="x" style="color:var(--pd)" data-a="mf" data-v="${x.id}" title="Definitief maken">✓</button>`}<button class="x" data-a="md" data-v="${x.id}">✕</button></div>`).join('')}
+    <input id="m-${i}" placeholder="Wat eten we?"><div class="row"><button class="b" data-a="ma" data-v="${i}|1">Vast</button><button class="b s" data-a="ma" data-v="${i}|0">Suggestie</button></div></div>`}).join('');
+}
+function vGezin(){
+  const h=isHead(),out=S.inv.filter(i=>i.fam===fid&&i.kind!=='req'),reqs=S.inv.filter(i=>i.fam===fid&&i.kind==='req');
+  return `<div class="card"><h2>${esc(fam.name)}</h2>
+  ${mem().map(p=>`<div class="it"><div class="tx">${esc(p.name)} ${p.id===fam.head?'<span class="tag">hoofd</span>':''}${p.id===uid?' <span class="m">(jij)</span>':''}</div>${h&&p.id!==uid?`<button class="x" data-a="kick" data-v="${p.id}" title="Verwijderen">✕</button>`:''}</div>`).join('')}</div>
+  ${h&&reqs.length?`<div class="card"><h2>Verzoeken om te joinen</h2>${reqs.map(r=>`<div class="it"><div class="tx"><b>${esc(r.fromName)}</b> wil bij het gezin</div><button class="x" style="color:var(--pd)" data-a="rok" data-v="${r.id}" title="Toelaten">✓</button><button class="x" data-a="dec" data-v="${r.id}" title="Afwijzen">✕</button></div>`).join('')}</div>`:''}
+  ${h?`<div class="card"><h2>Iemand uitnodigen</h2><input id="iv" placeholder="Gebruikersnaam"><button class="b" data-a="inv">Uitnodigen</button>
+  ${out.map(i=>`<div class="it"><div class="tx">Uitgenodigd: ${esc(nm(i.toId))}</div><button class="x" data-a="dec" data-v="${i.id}">✕</button></div>`).join('')}</div>`
+  :`<button class="b r" data-a="leave">Gezin verlaten</button>`}
+  <button class="b s" data-a="out">Uitloggen</button>`;
+}
+
+A.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;
+  if(t.dataset.a==='shx'&&e.target!==t)return;
+  act(t.dataset.a,t.dataset.v);
+});
+function closeMenu(cb){const m=$('#menu');if(!m){menuOpen=false;cb&&cb();draw();return}m.classList.add('out');setTimeout(()=>{menuOpen=false;cb&&cb();draw()},350)}
+$('#hb').addEventListener('click',()=>{if(menuOpen)closeMenu();else{menuOpen=true;fx='menu';draw()}});
+A.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=e.target.closest('.row,.card')?.querySelector('button[data-a]:not(.x)');b&&b.click()}});
+A.addEventListener('focusout',()=>setTimeout(()=>{if(dirty)draw()},150));
+
+function act(a,v){
+  const P=(f)=>run(f);
+  switch(a){
+  case 'login':{const n=val('lu').toLowerCase(),pw=$('#lp').value;
+    if(!/^[a-z0-9._-]{2,20}$/.test(n))return toast('Naam: 2-20 tekens, alleen letters, cijfers . _ -');
+    if(pw.length<6)return toast('Code: minstens 6 tekens');
+    const au=firebase.auth(),em=n+'@gezinsapp.example.com';
+    (async()=>{try{if(reg){busy=true;const c=await au.createUserWithEmailAndPassword(em,pw);await db.doc('profiles/'+c.user.uid).set({name:n,nameLc:n,fam:null})}else await au.signInWithEmailAndPassword(em,pw)}
+    catch(e){const c=e.code||'';toast(c.includes('already')?'Die naam is al bezet':/credential|password|user-not-found/.test(c)?'Naam of code klopt niet':'Mislukt, probeer opnieuw')}
+    busy=false;draw()})();break}
+  case 'reg':reg=!reg;draw();break;
+  case 'out':firebase.auth().signOut();break;
+  case 'go':{const f=()=>{page=v;day=null;fx='main'};if(menuOpen)closeMenu(f);else{f();draw()}break}
+  case 'setname':{const n=val('nm');if(n.length<2)return toast('Minstens 2 tekens');
+    if(S.pr.some(p=>p.nameLc===n.toLowerCase()))return toast('Die naam is al bezet');
+    P(()=>db.doc('profiles/'+uid).set({name:n,nameLc:n.toLowerCase(),fam:null}));break}
+  case 'mkfam':{const n=val('fn');if(!n)return toast('Geef het gezin een naam');
+    P(async()=>{const r=await db.collection('fam').add({name:n,head:uid});await db.doc('profiles/'+uid).update({fam:r.id});page='taken'});break}
+  case 'inv':{const n=val('iv').toLowerCase();const p=S.pr.find(x=>x.nameLc===n);
+    if(!p)return toast('Gebruikersnaam niet gevonden');if(p.fam)return toast('Die persoon zit al in een gezin');
+    if(S.inv.some(i=>i.fam===fid&&i.toId===p.id))return toast('Al uitgenodigd');
+    P(async()=>{await db.doc('invites/'+fid+'_i_'+p.id).set({kind:'inv',fam:fid,famName:fam.name,toId:p.id,fromId:uid,from:me.name});toast('Uitnodiging verstuurd')});break}
+  case 'acc':{const i=S.inv.find(x=>x.id===v);if(!i)return;
+    P(async()=>{await db.doc('profiles/'+uid).update({fam:i.fam});await db.doc('invites/'+i.id).delete();page='taken'});break}
+  case 'join':{const n=val('jn').toLowerCase(),p=S.pr.find(x=>x.nameLc===n);
+    if(!p)return toast('Gebruikersnaam niet gevonden');if(p.id===uid)return toast('Dat ben jijzelf');if(!p.fam)return toast('Die persoon zit nog niet in een gezin');
+    if(S.inv.some(i=>i.kind==='req'&&i.fromId===uid&&i.fam===p.fam))return toast('Verzoek is al verstuurd');
+    P(async()=>{const f=await db.doc('fam/'+p.fam).get();if(!f.exists)throw 0;await db.doc('invites/'+p.fam+'_r_'+uid).set({kind:'req',fam:p.fam,famName:f.data().name,fromId:uid,fromName:me.name});toast('Verzoek verstuurd')});break}
+  case 'rok':{const r=S.inv.find(x=>x.id===v);if(!r)return;
+    P(async()=>{await db.doc('profiles/'+r.fromId).update({fam:r.fam});await db.doc('invites/'+r.id).delete();toast('Toegelaten')});break}
+  case 'dec':P(()=>db.doc('invites/'+v).delete());break;
+  case 'kick':if(confirm('Dit gezinslid verwijderen?'))P(()=>db.doc('profiles/'+v).update({fam:null}));break;
+  case 'leave':if(confirm('Het gezin verlaten?'))P(()=>db.doc('profiles/'+uid).update({fam:null}));break;
+  case 'tp':openAdd=openAdd===v?null:v;draw();break;
+  case 'tadd':{const x=val('t-'+v);if(!x)return;P(async()=>{await col('tasks').add({to:v,text:x,by:me.name,done:false,ts:Date.now()});$('#t-'+v)&&($('#t-'+v).value='');})
+    break}
+  case 'tt':{const t=S.tasks.find(x=>x.id===v);if(t&&t.to===uid)P(()=>col('tasks').doc(v).update({done:!t.done}));break}
+  case 'td':P(()=>col('tasks').doc(v).delete());break;
+  case 'la':{const n=val('ln');if(n)P(()=>col('lists').add({name:n,ts:Date.now()}));break}
+  case 'ld':if(confirm('Lijstje verwijderen?'))P(async()=>{for(const i of S.items.filter(i=>i.list===v))await col('items').doc(i.id).delete();await col('lists').doc(v).delete()});break;
+  case 'ia':{const x=val('i-'+v);if(x)P(()=>col('items').add({list:v,text:x,done:false,ts:Date.now()}));break}
+  case 'it':{const i=S.items.find(x=>x.id===v);P(()=>col('items').doc(v).update({done:!i.done}));break}
+  case 'id':P(()=>col('items').doc(v).delete());break;
+  case 'ic':P(async()=>{for(const i of S.items.filter(i=>i.list===v&&i.done))await col('items').doc(i.id).delete()});break;
+  case 'cm':{let{y,m}=cal;m+=+v;if(m>11){m=0;y++}if(m<0){m=11;y--}if(y<2026||(y===2026&&m<11))return;cal={y,m};fx='main';draw();break}
+  case 'day':day=v;fx='sh';draw();break;
+  case 'shc':case 'shx':{const s=$('#sh');if(s){s.classList.add('out');setTimeout(()=>{day=null;draw()},350)}break}
+  case 'ea':{const t=val('e-t'),s=$('#e-s').value,en=$('#e-e').value;if(!t)return toast('Geef een titel');if(!s||!en)return toast('Vul de tijden in');
+    P(()=>col('events').add({title:t,date:day,start:s,end:en,who:$('#e-w').value,color:document.querySelector('input[name=ec]:checked').value,by:uid}));$('#e-t').value='';break}
+  case 'ed':{const e=S.events.find(x=>x.id===v);if(e&&(e.by===uid||isHead()||e.who===uid)){if(confirm('Afspraak verwijderen?'))P(()=>col('events').doc(v).delete())}else toast('Alleen de maker of het gezinshoofd kan dit');break}
+  case 'ma':{const[d,f]=v.split('|'),x=val('m-'+d);if(x)P(async()=>{await col('menu').add({d:+d,text:x,fin:f==='1',ts:Date.now()});$('#m-'+d)&&($('#m-'+d).value='')});break}
+  case 'mf':P(()=>col('menu').doc(v).update({fin:true}));break;
+  case 'md':P(()=>col('menu').doc(v).delete());break;
+  }
+}
+boot();
+</script></body></html>
